@@ -14,13 +14,22 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+    - run: |
+          pwd
+          ls -al
     - run: cd apps/frontoffice_lp.web.react
+    - run: |
+          pwd
+          ls -al
     - name: Use Node.js 26.13.1
       uses: actions/setup-node@v7
       with:
         node-version: 26.13.1        
-        cache-dependency-path: package-lock.json
+        cache-dependency-path: apps/frontoffice_lp.web.react/package-lock.json
         cache: 'npm'   
+    - run: |
+          pwd
+          ls -al
     - run: npm ci
     - run: npm run build --if-present
     - run: npm test
