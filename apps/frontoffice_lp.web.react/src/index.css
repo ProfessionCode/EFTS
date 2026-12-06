@@ -1,0 +1,48 @@
+@font-face {
+  font-family: "Regular Earl Sans";
+  src: local("efts_earl_sans_regular"), url("./fonts/efts_earl_sans_regular.ttf") format("truetype");
+}
+
+* {
+  font-family: "Regular Earl Sans";
+}
+
+.navbar .container-fluid {
+  padding-left: 80px !important;
+  padding-right: 80px !important;
+  padding-top: 50px !important;
+  padding-bottom: 50px !important;
+}
+
+.navbar-nav .nav-link {
+  font-size: 20px !important;
+}
+
+.btn-efts-contact {
+  width: 112px;
+  height: 52px;
+  border-radius: 16px !important;
+  background-color: #EEC642 !important;
+}
+
+.btn-efts-contact .efts-redirect-text {
+  font-size: 14px !important;
+  vertical-align: sub !important;
+}
+
+.language-selector {  
+  position: absolute;
+  right: 80px;    
+  height: 52px;
+  width: 100px;
+}
+
+.language-selector select {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: bold;
+  color: #FFFFFF;
+  scrollbar-width: none;
+  background-color: #738CC6;
+} 

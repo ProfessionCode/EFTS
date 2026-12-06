@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../../apps/FrontOffice_LP.Web.React/frontoffice_lp.web.react.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
