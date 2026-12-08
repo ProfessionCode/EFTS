@@ -30,8 +30,6 @@ jobs:
           ls -al
     - run: npm ci
       working-directory: apps/frontoffice_lp.web.react
-    - run: npm i typecheck
-      working-directory: apps/frontoffice_lp.web.react
     - run: npx paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations
       working-directory: apps/frontoffice_lp.web.react
     - run: npm run typecheck
