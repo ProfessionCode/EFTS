@@ -1,5 +1,6 @@
 import EFTSRedirectButton from "./eftsredirectbutton";
 
+
 const Navbar = ({ home, services, products, blog, about, contacts }: { 
   home: string;
   services: string;
@@ -35,7 +36,7 @@ const Navbar = ({ home, services, products, blog, about, contacts }: {
           <a className="nav-link" href="#">{about}</a>
         </li>
         <li className="nav-item mx-2">
-          <EFTSRedirectButton text={contacts} url="/contacts" onClick={() => {}} />
+          <EFTSRedirectButton text={contacts} url="/contacts" onClick={() => {}} ariaLabel="Contacts" />
         </li>
       </ul>
     </div>

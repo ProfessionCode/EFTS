@@ -1,8 +1,9 @@
-import LanguageSelector from "./components/languageselector";
-import Layout from "./components/layout";
-import Navbar from "./components/navbar";
+
 import {getLocale, locales, setLocale} from "./paraglide/runtime.js";
 import { m } from "./paraglide/messages.js";
+import Layout from "./components/layout.tsx";
+import Navbar from "./components/navbar.tsx";
+import LanguageSelector from "./components/languageselector.tsx";
 
 
 function App() {
