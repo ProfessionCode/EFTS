@@ -1,0 +1,9 @@
+{    
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "calm_home": "Accueil",
+  "calm_services": "Services",
+  "calm_products": "Produits",
+  "calm_blog": "Blog",
+  "calm_about": "À propos",
+  "calm_contacts": "Contacts"    
+}
