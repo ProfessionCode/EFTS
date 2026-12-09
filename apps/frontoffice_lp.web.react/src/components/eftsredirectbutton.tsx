@@ -1,9 +1,22 @@
 import type { EFTSRedirectButtonProps } from "../types/EFTSRedirectButtonProps";
 
-function EFTSRedirectButton({ text, url, onClick, type='single', ariaLabel }: EFTSRedirectButtonProps) {
+function EFTSRedirectButton({
+  text,
+  url,
+  onClick,
+  variant = "primary",
+  ariaLabel,
+  showArrow = false,
+}: EFTSRedirectButtonProps) {
   return (
-    <a className="btn btn-efts-contact" href={url} onClick={onClick} type={type} aria-label={ariaLabel}>
-      <span className="efts-redirect-text">{text}</span>
+    <a
+      className={`button-link button-link--${variant}`}
+      href={url}
+      onClick={onClick}
+      aria-label={ariaLabel}
+    >
+      <span>{text}</span>
+      {showArrow && <span className="button-link__arrow" aria-hidden="true">↗</span>}
     </a>
   );
 }

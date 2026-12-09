@@ -1,27 +1,40 @@
 
-import {getLocale, locales, setLocale} from "./paraglide/runtime.js";
+import { getLocale, locales, setLocale } from "./paraglide/runtime.js";
 import { m } from "./paraglide/messages.js";
-import Layout from "./components/layout.tsx";
-import Navbar from "./components/navbar.tsx";
-import LanguageSelector from "./components/languageselector.tsx";
+import Layout from "./components/layout";
+import Navbar from "./components/navbar";
+import LanguageSelector from "./components/languageselector";
+import PageNotice from "./components/pagenotice";
+import HomePage from "./pages/homepage";
 
 
 function App() {
-  
   return (
-    <>
-      <Layout>
-        <Navbar 
-        home={m.calm_home()} 
-        services={m.calm_services()} 
-        products={m.calm_products()} 
-        blog={m.calm_blog()} 
-        about={m.calm_about()} 
-        contacts={m.calm_contacts()} />
-        <LanguageSelector getLocale={getLocale} locales={locales} setLocale={setLocale} />
-      </Layout>
-    </>
+    <Layout>
+      <a className="skip-link" href="#main-content">{m.skip_to_content()}</a>
+      <PageNotice title={m.contact_notice_title()} message={m.contact_notice_body()} />
+      <Navbar
+        home={m.calm_home()}
+        services={m.calm_services()}
+        products={m.calm_products()}
+        blog={m.calm_blog()}
+        about={m.calm_about()}
+        contacts={m.calm_contacts()}
+        navigationLabel={m.navigation_label()}
+        brandLabel={m.brand_home_label()}
+        menuOpenLabel={m.menu_open_label()}
+        menuCloseLabel={m.menu_close_label()}
+      >
+        <LanguageSelector
+          getLocale={getLocale}
+          locales={locales}
+          setLocale={setLocale}
+          label={m.language_selector_label()}
+        />
+      </Navbar>
+      <HomePage />
+    </Layout>
   );
 }
 
-export default App
+export default App;

@@ -1,11 +1,9 @@
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+import type { ReactNode } from "react";
+
+const Layout = ({ children }: { children: ReactNode }) => {
   return (
-    <div className="layout">      
-      <main className="main">
-        {children}
-      </main>
-    </div>
+    <div className="layout">{children}</div>
   );
 };
 

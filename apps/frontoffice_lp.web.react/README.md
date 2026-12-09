@@ -1,75 +1,30 @@
-# React + TypeScript + Vite
+# EFTS Front Office
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The front-office landing page is a React 19, TypeScript, Vite, and Paraglide application. It currently provides responsive same-page navigation, localized landing-page sections, a language selector, and an explicit notice that the contact form is not available.
 
-Currently, two official plugins are available:
+This is a frontend-only first step. No contact data is collected or sent, no CAPTCHA is loaded, and no BFF/API is called. The hero uses a local CSS illustration because no approved hero photograph is currently included with the app.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run and verify
 
-## React Compiler
+From this directory:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm run dev
+npm run test -- --run
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The Vitest configuration shares the Vite and Paraglide plugins so tests can render the same localized app as the browser.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Localization
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Edit `messages/en.json`, `messages/fr.json`, and `messages/es.json`. Paraglide output under `src/paraglide/` is generated; do not edit it directly. The locale selector uses the current cookie/base-locale strategy and reloads the page when the locale changes.
 
-```
+## Implementation notes
+
+- Navbar items link to the landing page sections: `#home`, `#services`, `#products`, `#blog`, `#about`, and `#contact`.
+- The contact CTA leads to an availability notice only. Do not add a mock submission or imply that a message has been received.
+- Product and service copy beyond the visible Figma hero is provisional and should be confirmed before release.
+- Front-office architecture and the future BFF boundary are documented in the repository's `documentation/frontoffice/` directory.
