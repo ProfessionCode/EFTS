@@ -1,48 +1,91 @@
+import { useState, type ReactNode } from "react";
 import EFTSRedirectButton from "./eftsredirectbutton";
 
-
-const Navbar = ({ home, services, products, blog, about, contacts }: { 
+interface NavbarProps {
   home: string;
   services: string;
   products: string;
   blog: string;
   about: string;
   contacts: string;
-}) => {
-  return (
-<nav className="navbar navbar-expand-lg bg-body-tertiary">
-  <div className="container-fluid">
-    <a className="navbar-brand" href="#">
-        <img src="/efts_main_logo_noir.svg" alt="efts Etablissement Fokam Tamko Stephane main logo 220x65px" width="220" height="65"></img>
-    </a>
-    <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span className="navbar-toggler-icon"></span>
-    </button>
-    <div className="collapse navbar-collapse" id="navbarNav">
-      <ul className="navbar-nav ms-auto">
-        <li className="nav-item">
-          <a className="nav-link active" aria-current="page" href="#">{home}</a>
-        </li>
-        <li className="nav-item mx-2">
-          <a className="nav-link" href="#">{services}</a>
-        </li>
-        <li className="nav-item mx-2">
-          <a className="nav-link" href="#">{products}</a>
-        </li>
-        <li className="nav-item mx-2">
-          <a className="nav-link" href="#">{blog}</a>
-        </li>
-        <li className="nav-item mx-2">
-          <a className="nav-link" href="#">{about}</a>
-        </li>
-        <li className="nav-item mx-2">
-          <EFTSRedirectButton text={contacts} url="/contacts" onClick={() => {}} ariaLabel="Contacts" />
-        </li>
-      </ul>
-    </div>
-  </div>
-</nav>
+  navigationLabel: string;
+  brandLabel: string;
+  menuOpenLabel: string;
+  menuCloseLabel: string;
+  children?: ReactNode;
+}
 
+const Navbar = ({
+  home,
+  services,
+  products,
+  blog,
+  about,
+  contacts,
+  navigationLabel,
+  brandLabel,
+  menuOpenLabel,
+  menuCloseLabel,
+  children,
+}: NavbarProps) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const links = [
+    { href: "#home", label: home },
+    { href: "#services", label: services },
+    { href: "#products", label: products },
+    { href: "#blog", label: blog },
+    { href: "#about", label: about },
+  ];
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <a className="site-brand" href="#home" aria-label={brandLabel} onClick={closeMenu}>
+          <img src="/efts_main_logo_noir.svg" alt="" width="220" height="65" />
+        </a>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-controls="site-navigation"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? menuCloseLabel : menuOpenLabel}
+          onClick={() => setMenuOpen((isOpen) => !isOpen)}
+        >
+          <span className="menu-toggle__lines" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+        </button>
+        <nav
+          className={`site-nav${menuOpen ? " site-nav--open" : ""}`}
+          id="site-navigation"
+          aria-label={navigationLabel}
+        >
+          <ul className="site-nav__list">
+            {links.map(({ href, label }) => (
+              <li key={href}>
+                <a className="site-nav__link" href={href} onClick={closeMenu}>
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <EFTSRedirectButton
+                text={contacts}
+                url="#contact"
+                onClick={closeMenu}
+                variant="primary"
+              />
+            </li>
+            {children && <li className="site-nav__locale">{children}</li>}
+          </ul>
+        </nav>
+      </div>
+    </header>
   );
 };
 

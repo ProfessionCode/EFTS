@@ -2,26 +2,32 @@ import type { SetLocaleFn } from "../paraglide/runtime";
 
 interface IParaGlideLocaleProps {
   getLocale: () => string;
-  locales: readonly string[];
+  locales: readonly Parameters<SetLocaleFn>[0][];
   setLocale: SetLocaleFn;
+  label: string;
 }
 
-const LanguageSelector = ({ getLocale, locales, setLocale }: IParaGlideLocaleProps) => {
+const LanguageSelector = ({ getLocale, locales, setLocale, label }: IParaGlideLocaleProps) => {
   return (
     <div className="language-selector">
-        <select 
-            className="form-select" 
-            aria-label="Default select example"
-            value={getLocale()}
-            onChange={(e) => setLocale(e.target.value as Parameters<SetLocaleFn>[0])}
-        >
-            {locales.map((locale) => (
-                <option key={locale} value={locale}>
-                    {locale.toUpperCase()}
-                </option>
-            ))}
-        </select>
+      <label className="visually-hidden" htmlFor="language-select">{label}</label>
+      <select
+        className="language-selector__select"
+        id="language-select"
+        value={getLocale()}
+        onChange={(event) => {
+          const nextLocale = locales.find((locale) => locale === event.currentTarget.value);
+          if (nextLocale) setLocale(nextLocale);
+        }}
+      >
+        {locales.map((locale) => (
+          <option key={locale} value={locale}>
+            {locale.toUpperCase()}
+          </option>
+        ))}
+      </select>
     </div>
-)};
+  );
+};
 
 export default LanguageSelector;

@@ -1,33 +1,42 @@
 import Navbar from "../src/components/navbar";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
+
+const props = {
+  home: "Home",
+  services: "Services",
+  products: "Products",
+  blog: "Blog",
+  about: "About",
+  contacts: "Contacts",
+  navigationLabel: "Main navigation",
+  brandLabel: "Fokam Tamko Stephane home",
+  menuOpenLabel: "Open navigation menu",
+  menuCloseLabel: "Close navigation menu",
+};
 
 describe("Navbar component", () => {
-    it("renders correctly with provided props", () => {
-        render(<Navbar 
-                home="Home" 
-                services="Services" 
-                products="Products"
-                blog="Blog"
-                about="About"
-                contacts="Contacts" />);
+  it("uses accessible anchor links for each homepage section", () => {
+    render(<Navbar {...props} />);
 
-        var navbarElement = screen.getByRole("navigation");
-        expect(navbarElement).toBeInTheDocument();
-    })
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "#home");
+    expect(screen.getByRole("link", { name: "Services" })).toHaveAttribute("href", "#services");
+    expect(screen.getByRole("link", { name: "Products" })).toHaveAttribute("href", "#products");
+    expect(screen.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "#blog");
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("href", "#about");
+    expect(screen.getByRole("link", { name: "Contacts" })).toHaveAttribute("href", "#contact");
+  });
 
-    it("renders correctly with provided props and last item is button contacts", () => {
-        render(<Navbar 
-                home="Home" 
-                services="Services" 
-                products="Products"
-                blog="Blog"
-                about="About"
-                contacts="Contacts" />);
+  it("exposes and updates the responsive menu state", () => {
+    render(<Navbar {...props} />);
 
-        var navbarElement = screen.getByRole("navigation");
-        expect(navbarElement).toBeInTheDocument();
-        var contactsButton = screen.getByRole("navigation", { label:'Contacts'});
-        screen.debug(contactsButton);
-        expect(contactsButton).toBeInTheDocument();
-    })
+    const menuButton = screen.getByRole("button", { name: "Open navigation menu" });
+    expect(menuButton).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(menuButton);
+    expect(screen.getByRole("button", { name: "Close navigation menu" })).toHaveAttribute("aria-expanded", "true");
+
+    fireEvent.click(screen.getByRole("link", { name: "Services" }));
+    expect(screen.getByRole("button", { name: "Open navigation menu" })).toHaveAttribute("aria-expanded", "false");
+  });
 });

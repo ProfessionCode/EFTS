@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run generate:messages && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "generate:messages": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide",
+    "typecheck": "npm run generate:messages && tsc --noEmit",
     "test": "vitest",
     "test-ui": "vitest --ui"
   },
