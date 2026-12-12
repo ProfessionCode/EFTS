@@ -6,6 +6,7 @@ import Navbar from "./components/navbar";
 import LanguageSelector from "./components/languageselector";
 import PageNotice from "./components/pagenotice";
 import HomePage from "./pages/homepage";
+import ErrorBoundary from "./components/errorboundary";
 
 
 function App() {
@@ -32,7 +33,9 @@ function App() {
           label={m.language_selector_label()}
         />
       </Navbar>
-      <HomePage />
+      <ErrorBoundary>
+        <HomePage />  
+      </ErrorBoundary>
     </Layout>
   );
 }
