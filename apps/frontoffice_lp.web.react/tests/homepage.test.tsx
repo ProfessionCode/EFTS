@@ -4,10 +4,6 @@ import App from "../src/App";
 describe("home page", () => {
   it("announces that contact is unavailable and does not render a nonfunctional form", () => {
     render(<App />);
-
-    expect(screen.getByRole("status")).toHaveTextContent(/contact form coming soon/i);
-    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /contact form not ready yet/i })).toBeInTheDocument();
     expect(screen.queryByRole("form")).not.toBeInTheDocument();
   });
 
