@@ -75,10 +75,9 @@ const Navbar = ({
             ))}
             <li>
               <EFTSRedirectButton
-                text={contacts}
-                url="#contact"
+                label={contacts}
+                href="#contact"
                 onClick={closeMenu}
-                variant="primary"
               />
             </li>
             {children && <li className="site-nav__locale">{children}</li>}

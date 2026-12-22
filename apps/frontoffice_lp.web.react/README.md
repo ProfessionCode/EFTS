@@ -28,3 +28,26 @@ Edit `messages/en.json`, `messages/fr.json`, and `messages/es.json`. Paraglide o
 - The contact CTA leads to an availability notice only. Do not add a mock submission or imply that a message has been received.
 - Product and service copy beyond the visible Figma hero is provisional and should be confirmed before release.
 - Front-office architecture and the future BFF boundary are documented in the repository's `documentation/frontoffice/` directory.
+
+## CTA links
+
+`EFTSRedirectButton` renders an anchor for navigation. Choose a visual variant with `variant`; the default is `solid`.
+
+```tsx
+import EFTSRedirectButton from "./components/eftsredirectbutton";
+
+<EFTSRedirectButton href="#contact" label="Contacts" />
+
+<EFTSRedirectButton href="#services" label="Know more" variant="split" />
+
+<EFTSRedirectButton
+  href="/blog/react-learning-path"
+  variant="icon"
+  ariaLabel="Read the React learning path"
+/>
+```
+
+The `solid` and `split` variants use their visible `label` as the accessible name. The `icon` variant requires `ariaLabel`. Use `onClick` only when a navigation link also needs an interaction, such as closing the responsive menu. The arrow is decorative; the split treatment remains one link and one keyboard stop.
+
+CTA links and their visual segments are capped at 112px high.
+Button corners use a 16px radius. The navigation CTA matches adjacent links at 44px on desktop and 48px in the mobile menu.
