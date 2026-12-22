@@ -1,12 +1,12 @@
 import React from "react";
 
-class ErrorBoundary extends React.Component {
+class ErrorBoundary extends React.Component<any, { hasError: boolean }> {
     constructor(props: any) {
         super(props);
         this.state = { hasError: false };
     }
 
-   static getDerivedStateFromError(error: any) {
+   static getDerivedStateFromError() {
         return { hasError: true };
     }
 
