@@ -36,9 +36,9 @@ const HomePage = () => (
       <section className="hero" id="home" aria-labelledby="hero-title">
         <div className="page-container hero__inner">
           <div className="hero__copy">
-            <p className="hero__eyebrow">{m.hero_eyebrow()}</p>
-            <h1 id="hero-title">{m.hero_title()}</h1>
-            <p className="hero__description">{m.hero_description()}</p>
+            <div><h1>{m.hero_title_p1()}</h1></div>
+            <div><img src="/finance_operation.svg" alt="no contact financial operation image" /><h1 className="relative_to_img">{m.hero_title_p2()}</h1></div>
+            <div><h1>{m.hero_title_p3()}</h1></div>            
             <div className="hero__actions">
               <EFTSRedirectButton
                 text={m.hero_cta()}
@@ -46,10 +46,7 @@ const HomePage = () => (
                 variant="primary"
                 showArrow
               />
-              <a className="text-link text-link--light" href="#services">
-                {m.hero_secondary_cta()}
-                <span aria-hidden="true">↓</span>
-              </a>
+              <p className="hero__description">{m.hero_description()}</p>
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
