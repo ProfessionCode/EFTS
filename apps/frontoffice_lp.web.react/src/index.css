@@ -289,14 +289,14 @@ select:focus-visible {
   z-index: 1;
   display: grid;
   min-height: inherit;
-  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  grid-template-columns: minmax(0, 1.50fr) minmax(300px, 0.50fr);
   align-items: center;
   gap: 36px;
   padding-block: 72px;
 }
 
 .hero__copy {
-  max-width: 740px;
+  max-width: 1000px;
 }
 
 .hero__eyebrow,
@@ -311,22 +311,33 @@ select:focus-visible {
 }
 
 .hero h1 {
-  max-width: 13ch;
+  max-width: 100%;
   margin: 0;
-  font-size: clamp(52px, 6.4vw, 88px);
+  font-size: 64px;
   font-weight: 400;
-  letter-spacing: -0.055em;
+  letter-spacing: -2%;
   line-height: 1.05;
   text-transform: uppercase;
-  text-wrap: balance;
+}
+
+.hero__copy div {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 5px;
+}
+
+.hero img {
+  float: left;
 }
 
 .hero__description {
   max-width: 540px;
-  margin: 26px 0 0;
   color: #f1f3fc;
   font-size: clamp(18px, 2vw, 23px);
-  line-height: 1.55;
+  line-height: 150%;
+  letter-spacing: 0%;
 }
 
 .hero__actions {
@@ -334,7 +345,7 @@ select:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 26px;
-  margin-top: 42px;
+  margin-top: 52px;
 }
 
 .hero .button-link {
