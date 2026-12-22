@@ -44,7 +44,7 @@ const Navbar = ({
     <header className="site-header">
       <div className="site-header__inner">
         <a className="site-brand" href="#home" aria-label={brandLabel} onClick={closeMenu}>
-          <img src="/efts_main_logo_noir.svg" alt="" width="220" height="65" />
+          <img src="/efts_main_logo_noir.svg" alt="Establishment Fokam Tamko Stephane logo" width="220" height="65" />
         </a>
         <button
           className="menu-toggle"
