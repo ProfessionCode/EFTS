@@ -1,22 +1,27 @@
 import type { EFTSRedirectButtonProps } from "../types/EFTSRedirectButtonProps";
 
 function EFTSRedirectButton({
-  text,
-  url,
+  label,
+  href,
   onClick,
-  variant = "primary",
+  variant = "solid",
   ariaLabel,
-  showArrow = false,
 }: EFTSRedirectButtonProps) {
   return (
     <a
       className={`button-link button-link--${variant}`}
-      href={url}
+      href={href}
       onClick={onClick}
       aria-label={ariaLabel}
     >
-      <span>{text}</span>
-      {showArrow && <span className="button-link__arrow" aria-hidden="true">↗</span>}
+      {variant !== "icon" && <span className={variant==="split"? "button-link__label" : ""}>{label}</span>}
+      {variant !== "solid" && (
+        <span className="button-link__arrow" aria-hidden="true">
+          <svg viewBox="0 0 28 28" focusable="false">
+            <path d="M7 21 21 7M9 7h12v12" />
+          </svg>
+        </span>
+      )}
     </a>
   );
 }

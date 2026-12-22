@@ -227,13 +227,11 @@ select:focus-visible {
 .button-link {
   display: inline-flex;
   min-height: 52px;
+  max-height: 112px;
   align-items: center;
   justify-content: center;
-  gap: 22px;
-  padding: 12px 24px;
   border: 1px solid transparent;
   border-radius: 16px;
-  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
   text-align: center;
@@ -245,31 +243,104 @@ select:focus-visible {
   transform: translateY(-2px);
 }
 
-.button-link--primary {
-  background: var(--color-yellow);
+.button-link--solid {
+  gap: 22px;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 16px;
+  background: #eec642;
   color: #171717;
 }
 
-.button-link--primary:hover {
+.button-link--solid:hover {
   background: #f6d766;
   box-shadow: 0 8px 24px #f0c94342;
 }
 
-.button-link--secondary {
-  border-color: #d7dbea;
-  background: #fff;
-  color: var(--color-ink);
+.site-nav .button-link--solid {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 8px 20px;
+}
+
+.site-nav .button-link--solid .button-link__label {
+  min-height: 0;
+}
+
+.button-link--split {
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  background: transparent;
+  color: #171717;
+}
+
+.button-link__label {
+  display: inline-flex;
+  min-height: 52px;
+  max-height: 112px;
+  align-items: center;
+  padding: 0 28px;
+  border-radius: 16px;
+  background: #eec642;
 }
 
 .button-link__arrow {
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  max-height: 112px;
   flex: 0 0 auto;
   place-items: center;
-  border-radius: 50%;
-  background: #fff8;
-  font-size: 21px;
+  border-radius: 16px;
+  background: #eec642;
+  color: #1d1b20;
+}
+
+.button-link__arrow svg {
+  display: block;
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 2;
+}
+
+.button-link--split:hover .button-link__label,
+.button-link--split:hover .button-link__arrow {
+  background: #f6d766;
+  box-shadow: 0 8px 24px #f0c94342;
+}
+
+.button-link--icon {
+  display: inline-grid;
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border-radius: 16px;
+  background: #eec642;
+  color: var(--color-ink);
+}
+
+.button-link--icon:hover {
+  background: #f6d766;
+  box-shadow: 0 8px 24px #f0c94342;
+}
+
+.button-link--icon:hover .button-link__arrow {
+  background: #f6d766;
+}
+
+.button-link--icon .button-link__arrow {
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
 }
 
 .hero {
@@ -352,8 +423,22 @@ select:focus-visible {
   min-width: 250px;
   min-height: 74px;
   justify-content: space-between;
-  padding: 16px 18px 16px 28px;
   font-size: 20px;
+}
+
+.hero .button-link--split {
+  padding: 0;
+}
+
+.hero .button-link--split .button-link__label {
+  min-height: 74px;
+  padding: 16px 18px 16px 28px;
+}
+
+.hero .button-link--split .button-link__arrow {
+  width: 74px;
+  height: 74px;
+  min-height: 74px;
 }
 
 .text-link {
@@ -654,22 +739,6 @@ select:focus-visible {
   background: #fff;
 }
 
-.round-link {
-  display: inline-grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-yellow);
-  font-size: 27px;
-  text-decoration: none;
-  transition: transform 160ms ease;
-}
-
-.round-link:hover {
-  transform: rotate(45deg);
-}
-
 .coming-soon-card {
   max-width: 760px;
   padding: clamp(28px, 4vw, 44px);
@@ -899,6 +968,8 @@ select:focus-visible {
   .site-nav__list .button-link {
     width: 100%;
     justify-content: center;
+    min-height: 48px;
+    padding: 10px 20px;
     margin-top: 6px;
   }
 
@@ -986,7 +1057,7 @@ select:focus-visible {
   .product-panel__mark span:nth-child(2) { width: 23px; margin-left: 11px; }
   .product-panel__mark span:nth-child(3) { width: 16px; margin-left: 18px; }
 
-  .product-panel .round-link {
+  .product-panel .button-link--icon {
     grid-column: 2;
   }
 }
@@ -1032,6 +1103,17 @@ select:focus-visible {
     font-size: 18px;
   }
 
+  .hero .button-link--split .button-link__label {
+    min-height: 64px;
+    padding: 12px 14px 12px 20px;
+  }
+
+  .hero .button-link--split .button-link__arrow {
+    width: 64px;
+    height: 64px;
+    min-height: 64px;
+  }
+
   .hero-art {
     min-height: 240px;
   }
@@ -1053,7 +1135,7 @@ select:focus-visible {
     padding: 25px;
   }
 
-  .product-panel .round-link {
+  .product-panel .button-link--icon {
     grid-column: 1;
   }
 

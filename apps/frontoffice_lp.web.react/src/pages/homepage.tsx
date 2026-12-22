@@ -41,10 +41,9 @@ const HomePage = () => (
             <div><h1>{m.hero_title_p3()}</h1></div>            
             <div className="hero__actions">
               <EFTSRedirectButton
-                text={m.hero_cta()}
-                url="#contact"
-                variant="primary"
-                showArrow
+                label={m.hero_cta()}
+                href="#contact"
+                variant="split"
               />
               <p className="hero__description">{m.hero_description()}</p>
             </div>
@@ -116,9 +115,11 @@ const HomePage = () => (
               <h3>{m.product_panel_title()}</h3>
               <p>{m.product_panel_body()}</p>
             </div>
-            <a className="round-link" href="#contact" aria-label={m.product_panel_cta_label()}>
-              <span aria-hidden="true">↗</span>
-            </a>
+            <EFTSRedirectButton
+              href="#contact"
+              variant="icon"
+              ariaLabel={m.product_panel_cta_label()}
+            />
           </div>
         </div>
       </section>
