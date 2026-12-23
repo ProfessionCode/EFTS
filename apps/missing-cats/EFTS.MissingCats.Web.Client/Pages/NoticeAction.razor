@@ -71,8 +71,9 @@
     private DateOnly? date;
     private string? error, incident;
     private bool verified, done, showSecret;
-    private string Action => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].EndsWith("/close", StringComparison.OrdinalIgnoreCase) ? "close" :
-        Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].EndsWith("/report", StringComparison.OrdinalIgnoreCase) ? "report" : "sighting";
+    private string ActionPath => Navigation.ToBaseRelativePath(new Uri(Navigation.Uri).GetLeftPart(UriPartial.Path)).TrimEnd('/');
+    private string Action => ActionPath.EndsWith("/close", StringComparison.OrdinalIgnoreCase) ? "close" :
+         ActionPath.EndsWith("/report", StringComparison.OrdinalIgnoreCase) ? "report" : "sighting";
     private string Title => Action switch
     {
         "close" => T.Text("Fermer un avis fictif", "Close a fictional notice"),

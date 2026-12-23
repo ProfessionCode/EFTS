@@ -39,10 +39,10 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
     features: {
       enableLogAccessUsingOnlyResourcePermissions: true
     }
-  }
-  sku: {
+    sku: {
     name: 'PerGB2018'
-  }
+    }
+  }  
 }
 
 resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
