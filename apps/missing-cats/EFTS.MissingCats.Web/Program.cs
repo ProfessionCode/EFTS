@@ -35,6 +35,7 @@ app.Use(async (context, next) =>
 
     try
     {
+        context.Response.Headers.Append("Permissions-Policy", "unload=*");
         await next(context);
     }
     catch (Exception exception)

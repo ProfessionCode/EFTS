@@ -44,9 +44,19 @@
 @code {
     private SafeErrorBoundary? boundary;
 
+    protected override void OnParametersSet() => boundary?.Recover();
+
     private async Task ChangeLanguage()
     {
         T.IsFrench = !T.IsFrench;
         await JS.InvokeVoidAsync("missingCats.setLanguage", T.IsFrench ? "fr" : "en");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("missingCats.attachSkipToMain");
+        }
     }
 }
