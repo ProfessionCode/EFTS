@@ -1,0 +1,34 @@
+@page "/how-it-works"
+@page "/privacy"
+@page "/safety"
+@inherits LocalizedComponent
+@inject Language T
+@inject NavigationManager Navigation
+<PageTitle>@Title · EFTS</PageTitle>
+<section class="content narrow">
+    <h1>@Title</h1>
+    @if (Path == "privacy")
+    {
+        <p>@T.Text("Cette démonstration locale utilise uniquement des données fictives en mémoire. Un rechargement les efface. Ne saisissez aucune information réelle.", "This local demonstration uses only fictional in-memory data. Reloading clears it. Do not enter real information.")</p>
+        <p>@T.Text("Le service futur nécessitera un avis de confidentialité et une évaluation avant sa mise en service.", "The future service requires a privacy notice and review before launch.")</p>
+    }
+    else if (Path == "safety")
+    {
+        <p>@T.Text("Le service proposé est gratuit. Ne versez jamais d'argent et ne communiquez pas de renseignements financiers.", "The proposed service is free. Never send money or share financial information.")</p>
+        <p>@T.Text("Les observations sont non vérifiées. Signalez tout contenu suspect depuis l'avis.", "Sightings are unverified. Report suspicious content from the notice.")</p>
+    }
+    else
+    {
+        <ol>
+            <li>@T.Text("Consultez les avis fictifs de Drummondville.", "Browse fictional Drummondville notices.")</li>
+            <li>@T.Text("Simulez un accès temporaire pour créer un avis ou signaler une observation.", "Simulate temporary access to create a notice or report a sighting.")</li>
+            <li>@T.Text("Conservez le code de fermeture fictif; la référence publique ne suffit pas.", "Keep the fictional closure code; the public reference is not sufficient.")</li>
+        </ol>
+        <p>@T.Text("La simulation ne vérifie pas l'identité et n'envoie aucun signalement réel.", "The simulation does not verify identity or send real reports.")</p>
+    }
+    <a href="notices">@T.Text("Consulter les avis", "Browse notices")</a>
+</section>
+@code {
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].TrimEnd('/');
+    private string Title => Path switch { "privacy" => T.Text("Confidentialité", "Privacy"), "safety" => T.Text("Sécurité et fraude", "Safety and fraud"), _ => T.Text("Comment ça marche", "How it works") };
+}

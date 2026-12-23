@@ -1,0 +1,109 @@
+@page "/notices/{Reference}/sightings/new"
+@page "/notices/{Reference}/close"
+@page "/notices/{Reference}/report"
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+@inject DemoDiagnostics Diagnostics
+@inject NavigationManager Navigation
+<PageTitle>@Title · EFTS</PageTitle>
+<section class="content narrow">
+    <a href="@($"notices/{Reference}")">← @T.Text("Retour à l'avis", "Back to notice")</a>
+    <h1>@Title</h1>
+    @if (Store.FindPublic(Reference) is not { } notice)
+    {
+        <p role="alert">@T.Text("Cet avis n'est plus disponible. Retournez à la liste.", "This notice is no longer available. Return to the list.")</p>
+        <a href="notices">@T.Text("Voir les avis", "View notices")</a>
+    }
+    else if (done)
+    {
+        <div class="panel" role="status"><h2>@T.Text("Simulation terminée", "Simulation completed")</h2>
+        <p>@T.Text("Votre action fictive a été enregistrée uniquement dans ce navigateur.", "Your fictional action was recorded only in this browser.")</p>
+        <a href="@($"notices/{Reference}")">@T.Text("Retour à l'avis", "Return to notice")</a></div>
+    }
+    else if (notice.Status != NoticeStatus.Open && Action != "report")
+    {
+        <p>@T.Text("Cet avis est déjà fermé; aucune action supplémentaire n'est possible.", "This notice is already closed; no further action is available.")</p>
+    }
+    else
+    {
+        <WriteAccess>
+            <p>@notice.Name · @notice.Reference</p>
+            @if (error is not null) { <div class="notice error" role="alert">@error @if (incident is not null) { <span>@T.Text("Référence :", "Reference:") @incident</span> }</div> }
+            <form @onsubmit="() => Submit(notice)" @onsubmit:preventDefault>
+                @if (Action == "sighting")
+                {
+                    <p>@T.Text("L'observation sera indiquée comme non vérifiée.", "The sighting will be marked unverified.")</p>
+                    <label for="area">@T.Text("Secteur approximatif", "Approximate area")</label>
+                    <select id="area" @bind="area"><option value="">@T.Text("Choisir", "Choose")</option><option>Saint-Charles</option><option>Saint-Joseph</option><option>Drummondville</option></select>
+                    <label for="date">@T.Text("Date de l'observation", "Sighting date")</label>
+                    <input id="date" type="date" @bind="date" />
+                    <label for="observation">@T.Text("Observation structurée", "Structured observation")</label>
+                    <select id="observation" @bind="observation"><option value="">@T.Text("Choisir", "Choose")</option><option value="Ressemble au chat / Resembles the cat">@T.Text("Ressemble au chat", "Resembles the cat")</option><option value="Chat aperçu / Cat spotted">@T.Text("Chat aperçu", "Cat spotted")</option></select>
+                }
+                else if (Action == "close")
+                {
+                    <label for="method">@T.Text("Méthode de fermeture", "Closure method")</label>
+                    <select id="method" @bind="closureMethod"><option value="secret">@T.Text("Utiliser le code de fermeture", "Use closure code")</option><option value="review">@T.Text("Code perdu : demander une révision", "Lost code: request review")</option></select>
+                    @if (closureMethod == "secret")
+                    {
+                        <label for="secret">@T.Text("Code de fermeture fictif", "Fictional closure code")</label>
+                        <input id="secret" type="@(showSecret ? "text" : "password")" @bind="secret" autocomplete="off" maxlength="80" />
+                        <button type="button" class="secondary" @onclick="() => showSecret = !showSecret" aria-pressed="@showSecret">@(showSecret ? T.Text("Masquer le code", "Hide code") : T.Text("Afficher le code", "Show code"))</button>
+                        <p>@T.Text("La référence publique seule ne permet pas de fermer un avis.", "The public reference alone cannot close a notice.")</p>
+                    }
+                    else { <p>@T.Text("Une demande fictive sera placée dans la file de modération.", "A fictional request will be added to the moderation queue.")</p> }
+                }
+                else
+                {
+                    <label for="reason">@T.Text("Motif", "Reason")</label>
+                    <select id="reason" @bind="reason"><option value="">@T.Text("Choisir", "Choose")</option><option value="Trompeur / Misleading">@T.Text("Contenu trompeur", "Misleading content")</option><option value="Fraude / Fraud">@T.Text("Fraude possible", "Possible fraud")</option><option value="Inapproprié / Inappropriate">@T.Text("Contenu inapproprié", "Inappropriate content")</option></select>
+                }
+                <label class="check"><input type="checkbox" @bind="verified" /> @T.Text("Vérification fictive — ceci n'est pas un CAPTCHA.", "Fictional verification — this is not a CAPTCHA.")</label>
+                <button type="submit">@T.Text("Confirmer la simulation", "Confirm simulation")</button>
+            </form>
+        </WriteAccess>
+    }
+</section>
+@code {
+    [Parameter] public string Reference { get; set; } = "";
+    private string area = "", observation = "", secret = "", reason = "", closureMethod = "secret";
+    private DateOnly? date;
+    private string? error, incident;
+    private bool verified, done, showSecret;
+    private string Action => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].EndsWith("/close", StringComparison.OrdinalIgnoreCase) ? "close" :
+        Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].EndsWith("/report", StringComparison.OrdinalIgnoreCase) ? "report" : "sighting";
+    private string Title => Action switch
+    {
+        "close" => T.Text("Fermer un avis fictif", "Close a fictional notice"),
+        "report" => T.Text("Signaler un problème fictif", "Report a fictional concern"),
+        _ => T.Text("Signaler une observation fictive", "Report a fictional sighting")
+    };
+
+    private void Submit(Notice notice)
+    {
+        error = null; incident = null;
+        if (!Store.HasLease) { error = T.Text("L'accès simulé a expiré. Revenez plus tard.", "Simulated access expired. Return later."); return; }
+        if (!verified) { error = T.Text("Cochez la vérification fictive avant de continuer.", "Select the fictional verification before continuing."); return; }
+        if (Store.SimulateFailure) { incident = Diagnostics.Failure(DemoFailureCategory.Submission); error = T.Text("L'action n'a pas été enregistrée. Désactivez la panne simulée et réessayez.", "The action was not recorded. Disable the simulated failure and retry."); return; }
+        if (notice.Status != NoticeStatus.Open && Action != "report") { error = T.Text("Cet avis est déjà fermé.", "This notice is already closed."); return; }
+        if (Action == "sighting")
+        {
+            if (string.IsNullOrEmpty(area) || string.IsNullOrEmpty(observation) || date is null || date > DateOnly.FromDateTime(DateTime.Today))
+            { error = T.Text("Choisissez un secteur, une observation et une date valide non future.", "Choose an area, observation, and valid non-future date."); return; }
+            notice.Sightings.Add(new(area, date.Value, observation));
+        }
+        else if (Action == "close")
+        {
+            if (closureMethod == "review") Store.AddReport(Reference, "Code perdu / Lost closure code");
+            else if (!Store.Close(notice, secret))
+            { secret = ""; error = T.Text("Code incorrect ou avis fermé. Vérifiez le code ou demandez une révision.", "Incorrect code or closed notice. Check the code or request review."); return; }
+        }
+        else
+        {
+            if (string.IsNullOrEmpty(reason)) { error = T.Text("Choisissez un motif.", "Choose a reason."); return; }
+            Store.AddReport(Reference, reason);
+        }
+        secret = ""; done = true;
+    }
+}

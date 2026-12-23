@@ -1,0 +1,142 @@
+@page "/staff"
+@page "/staff/moderation"
+@page "/staff/moderation/{ReportId}"
+@page "/staff/settings"
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+@inject DemoDiagnostics Diagnostics
+@inject NavigationManager Navigation
+<PageTitle>@T.Text("Espace équipe fictif", "Fictional staff area") · EFTS</PageTitle>
+<section class="content">
+    <h1>@T.Text("Espace équipe fictif", "Fictional staff area")</h1>
+    <div class="notice warning">@T.Text("Simulation locale uniquement : aucun compte, SSO, autorisation ou protection réelle.", "Local simulation only: no real account, SSO, authorization, or protection.")</div>
+    <div class="panel">
+        <label for="role">@T.Text("Rôle fictif", "Fictional role")</label>
+        <select id="role" @bind="Store.Role">
+            <option value="@DemoRole.Visitor">@T.Text("Visiteur", "Visitor")</option>
+            <option value="@DemoRole.Moderator">@T.Text("Modérateur", "Moderator")</option>
+            <option value="@DemoRole.Administrator">@T.Text("Administrateur", "Administrator")</option>
+        </select>
+        <label class="check"><input type="checkbox" @bind="Store.SimulateFull" /> @T.Text("Simuler 14 places occupées", "Simulate 14 occupied places")</label>
+        <label class="check"><input type="checkbox" @bind="Store.SimulateFailure" /> @T.Text("Simuler une panne", "Simulate a failure")</label>
+    </div>
+    @if (Store.Role == DemoRole.Visitor)
+    {
+        <p>@T.Text("Sélectionnez un rôle fictif pour explorer les écrans. Ce choix n'accorde aucun accès réel.", "Select a fictional role to explore the screens. This grants no real access.")</p>
+    }
+    else
+    {
+        <nav class="staff-nav" aria-label="@T.Text("Navigation équipe fictive", "Fictional staff navigation")">
+            <a href="staff/moderation">@T.Text("File de modération", "Moderation queue")</a>
+            @if (Store.Role == DemoRole.Administrator) { <a href="staff/settings">@T.Text("Paramètres", "Settings")</a> }
+        </nav>
+        @if (Path == "staff/settings")
+        {
+            @if (Store.Role == DemoRole.Administrator)
+            {
+                <h2>@T.Text("Aperçu des paramètres", "Settings preview")</h2>
+                <p>@T.Text("Aucun paramètre réel ni compte ne peut être modifié dans cette démonstration.", "No real setting or account can be changed in this demonstration.")</p>
+            }
+            else { <p role="alert">@T.Text("Cet aperçu nécessite le rôle administrateur fictif.", "This preview requires the fictional administrator role.")</p> }
+        }
+        else if (Path.StartsWith("staff/moderation/", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrEmpty(ReportId))
+        {
+            var report = Store.Reports.FirstOrDefault(r => r.Id == ReportId);
+            if (report is null)
+            {
+                <p role="alert">@T.Text("Signalement fictif introuvable. Revenez à la file.", "Fictional report not found. Return to the queue.")</p>
+            }
+            else
+            {
+                <h2>@T.Text("Examiner le signalement", "Review report")</h2>
+                <p>@report.Reference · @report.Reason · @(report.Resolved ? T.Text("Résolu", "Resolved") : T.Text("À examiner", "Pending"))</p>
+                @if (error is not null) { <p class="notice error" role="alert">@error @incident</p> }
+                <div class="actions">
+                    <button disabled="@report.Resolved" @onclick='() => RequestAction("resolve", report)'>@T.Text("Marquer résolu", "Mark resolved")</button>
+                    <button class="secondary" @onclick='() => RequestAction("visibility", report)'>@T.Text("Masquer / restaurer l'avis", "Hide / restore notice")</button>
+                    @if (report.Reason == "Code perdu / Lost closure code")
+                    {
+                        <button class="secondary" disabled="@report.Resolved" @onclick='() => RequestAction("close", report)'>@T.Text("Approuver la fermeture fictive", "Approve fictional closure")</button>
+                    }
+                </div>
+                @if (pendingReport?.Id == report.Id)
+                {
+                    <section class="notice warning" role="group" aria-labelledby="confirm-action">
+                        <p id="confirm-action">@T.Text("Confirmer cette action fictive ?", "Confirm this fictional action?")</p>
+                        <button type="button" @onclick="ConfirmAction">@T.Text("Confirmer", "Confirm")</button>
+                        <button type="button" class="secondary" @onclick="CancelAction">@T.Text("Annuler", "Cancel")</button>
+                    </section>
+                }
+                <p role="status">@status</p>
+            }
+        }
+        else
+        {
+            <h2>@T.Text("File de modération", "Moderation queue")</h2>
+            @if (Store.Reports.Count == 0) { <p>@T.Text("Aucun signalement fictif.", "No fictional reports.")</p> }
+            @foreach (var report in Store.Reports)
+            {
+                <article class="card"><h3><a href="@($"staff/moderation/{report.Id}")">@report.Reference</a></h3>
+                <p>@report.Reason · @(report.Resolved ? T.Text("Résolu", "Resolved") : T.Text("À examiner", "Pending"))</p></article>
+            }
+        }
+    }
+</section>
+@code {
+    [Parameter] public string? ReportId { get; set; }
+    private string? error, incident, status;
+    private string? pendingAction;
+    private Report? pendingReport;
+    private string Path => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0].TrimEnd('/');
+    private bool CanAct()
+    {
+        error = null; incident = null; status = null;
+        if (Store.Role == DemoRole.Visitor) { error = T.Text("Choisissez un rôle fictif.", "Choose a fictional role."); return false; }
+        if (Store.SimulateFailure) { incident = Diagnostics.Failure(DemoFailureCategory.Moderation); error = T.Text("Action non enregistrée. Désactivez la panne simulée et réessayez. Référence :", "Action not saved. Disable the simulated failure and retry. Reference:"); return false; }
+        return true;
+    }
+    private void RequestAction(string action, Report report)
+    {
+        error = null; status = null; pendingAction = action; pendingReport = report;
+    }
+    private void CancelAction() { pendingAction = null; pendingReport = null; }
+    private void ConfirmAction()
+    {
+        var action = pendingAction;
+        var report = pendingReport;
+        CancelAction();
+        if (report is null) return;
+        if (action == "resolve") Resolve(report);
+        else if (action == "visibility") ToggleNotice(report.Reference);
+        else if (action == "close") ApproveClosure(report);
+    }
+    private void Resolve(Report report)
+    {
+        if (!CanAct()) return;
+        var index = Store.Reports.FindIndex(r => r.Id == report.Id && !r.Resolved);
+        if (index < 0) { error = T.Text("Le signalement n'est plus disponible; actualisez la file.", "The report is no longer available; refresh the queue."); return; }
+        Store.Reports[index] = report with { Resolved = true };
+        status = T.Text("Signalement fictif résolu.", "Fictional report resolved.");
+    }
+    private void ToggleNotice(string reference)
+    {
+        if (!CanAct()) return;
+        var notice = Store.Notices.FirstOrDefault(n => n.Reference == reference);
+        if (notice is null) { error = T.Text("L'avis fictif n'existe plus.", "The fictional notice no longer exists."); return; }
+        if (notice.Status == NoticeStatus.Closed) { error = T.Text("Un avis fermé ne peut pas être masqué dans cette simulation.", "A closed notice cannot be hidden in this simulation."); return; }
+        notice.Status = notice.Status == NoticeStatus.Hidden ? NoticeStatus.Open : NoticeStatus.Hidden;
+        status = notice.Status == NoticeStatus.Hidden ? T.Text("Avis fictif masqué.", "Fictional notice hidden.") : T.Text("Avis fictif restauré.", "Fictional notice restored.");
+    }
+    private void ApproveClosure(Report report)
+    {
+        if (!CanAct()) return;
+        var notice = Store.Notices.FirstOrDefault(n => n.Reference == report.Reference);
+        var index = Store.Reports.FindIndex(r => r.Id == report.Id && !r.Resolved);
+        if (notice is null || notice.Status != NoticeStatus.Open || index < 0)
+        { error = T.Text("L'avis ou la demande n'est plus disponible; actualisez la file.", "The notice or request is no longer available; refresh the queue."); return; }
+        notice.Status = NoticeStatus.Closed;
+        Store.Reports[index] = report with { Resolved = true };
+        status = T.Text("Fermeture fictive approuvée.", "Fictional closure approved.");
+    }
+}

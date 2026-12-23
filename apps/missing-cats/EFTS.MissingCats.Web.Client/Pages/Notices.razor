@@ -1,0 +1,58 @@
+@page "/notices"
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+<PageTitle>@T.Text("Avis", "Notices") · EFTS</PageTitle>
+<section class="content">
+    <div class="page-heading">
+        <div><p class="eyebrow">DRUMMONDVILLE</p><h1>@T.Text("Avis de chats perdus", "Missing cat notices")</h1>
+        <p>@T.Text("Tous les avis ci-dessous sont fictifs.", "All notices below are fictional.")</p></div>
+        <a class="button" href="notices/new">@T.Text("Créer un avis fictif", "Create a fictional notice")</a>
+    </div>
+    <form class="search" @onsubmit="Search" @onsubmit:preventDefault>
+        <label for="search">@T.Text("Nom ou description", "Name or description")</label>
+        <input id="search" @bind="query" maxlength="80" />
+        <button type="submit">@T.Text("Rechercher", "Search")</button>
+        <button type="button" class="secondary" @onclick="Clear">@T.Text("Effacer", "Clear")</button>
+    </form>
+    <p role="status">@results.Count @T.Text("résultat(s)", "result(s)")</p>
+    @if (results.Count == 0)
+    {
+        <div class="panel"><h2>@T.Text("Aucun résultat", "No results")</h2><p>@T.Text("Essayez un autre terme ou effacez votre recherche.", "Try another term or clear your search.")</p></div>
+    }
+    else
+    {
+        <div class="grid">
+            @foreach (var notice in results.Skip((page - 1) * PageSize).Take(PageSize))
+            {
+                <article class="card">
+                    <span class="badge">@(notice.Status == NoticeStatus.Open ? T.Text("Recherche en cours", "Missing") : T.Text("Avis fermé", "Closed"))</span>
+                    <h2><a href="@($"notices/{notice.Reference}")">@notice.Name</a></h2>
+                    <p>@notice.Description</p>
+                    <p>@notice.Area · @notice.Date.ToString("yyyy-MM-dd")</p>
+                    <small>@notice.Reference</small>
+                </article>
+            }
+        </div>
+        <nav class="pagination" aria-label="@T.Text("Pagination des avis", "Notice pagination")">
+            <button type="button" class="secondary" disabled="@(page <= 1)" @onclick="Previous">@T.Text("Précédent", "Previous")</button>
+            <span>@T.Text("Page", "Page") @(page) / @totalPages</span>
+            <button type="button" class="secondary" disabled="@(page >= totalPages)" @onclick="Next">@T.Text("Suivant", "Next")</button>
+        </nav>
+    }
+</section>
+@code {
+    private string query = "";
+    private string appliedQuery = "";
+    private const int PageSize = 6;
+    private int page = 1;
+    private int totalPages => Math.Max(1, (results.Count + PageSize - 1) / PageSize);
+    private List<Notice> results => Store.Notices.Where(n => n.Status != NoticeStatus.Hidden &&
+        (n.Name.Contains(appliedQuery, StringComparison.OrdinalIgnoreCase) || n.Description.Contains(appliedQuery, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+    protected override void OnInitialized() { query = Store.SearchTerm; appliedQuery = query; }
+    private void Search() { appliedQuery = query.Trim(); Store.SearchTerm = appliedQuery; page = 1; }
+    private void Clear() { query = ""; appliedQuery = ""; Store.SearchTerm = ""; page = 1; }
+    private void Previous() { if (page > 1) page--; }
+    private void Next() { if (page < totalPages) page++; }
+}

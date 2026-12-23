@@ -1,0 +1,7 @@
+@page "/not-found"
+@inherits LocalizedComponent
+@inject Language T
+<PageTitle>@T.Text("Page introuvable", "Page not found")</PageTitle>
+<section class="content"><h1>@T.Text("Page introuvable", "Page not found")</h1>
+<p>@T.Text("Vérifiez l'adresse ou revenez aux avis.", "Check the address or return to the notices.")</p>
+<a href="notices">@T.Text("Voir les avis", "View notices")</a></section>
