@@ -2,7 +2,7 @@ name: Missing Cats demo CI
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop]
     paths:
       - 'apps/missing-cats/**'
       - 'solutions/EFTS.INFRASTRUCTURE/missing-cats/**'
