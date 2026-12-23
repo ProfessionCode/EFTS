@@ -6,6 +6,9 @@ name: Node.js CI
 on:
   pull_request:
     branches: [ "develop" ]
+    paths:
+      - 'apps/frontoffice_lp.web.react/**'
+      - '.github/workflows/node.js.yml'
 
 jobs:
   build:
