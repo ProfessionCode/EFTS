@@ -1,0 +1,82 @@
+@page "/notices/new"
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+@inject DemoDiagnostics Diagnostics
+<PageTitle>@T.Text("Créer un avis", "Create a notice") · EFTS</PageTitle>
+<section class="content narrow">
+    <a href="notices">← @T.Text("Retour aux avis", "Back to notices")</a>
+    <h1>@T.Text("Créer un avis fictif", "Create a fictional notice")</h1>
+    @if (created is not null)
+    {
+        <div class="panel" role="status">
+            <h2>@T.Text("Avis fictif créé", "Fictional notice created")</h2>
+            <p>@T.Text("Référence publique :", "Public reference:") <strong>@created.Reference</strong></p>
+            <p>@T.Text("Code de fermeture fictif — conservez-le maintenant; il ne sera plus affiché :", "Fictional closure code — keep it now; it will not be displayed again:") <strong>@created.Secret</strong></p>
+            <p>@T.Text("Ces codes sont fictifs et ne protègent pas de données réelles.", "These codes are fictional and do not protect real data.")</p>
+            <a class="button" href="@($"notices/{created.Reference}")">@T.Text("Voir l'avis", "View notice")</a>
+        </div>
+    }
+    else
+    {
+        <WriteAccess>
+            <p>@T.Text("Entrez uniquement des exemples inventés, sans nom ou adresse de personne.", "Enter fictional examples only, without a person's name or address.")</p>
+            @if (error is not null) { <div id="form-error" class="notice error" role="alert">@error @if (incident is not null) { <span>@T.Text("Référence :", "Reference:") @incident</span> }</div> }
+            @if (!review)
+            {
+            <form @onsubmit="Review" @onsubmit:preventDefault>
+                <label for="cat-name">@T.Text("Nom fictif du chat", "Fictional cat name")</label>
+                <input id="cat-name" @bind="name" maxlength="40" aria-describedby="@(error is not null ? "form-error" : null)" />
+                <label for="description">@T.Text("Couleur et signes distinctifs fictifs", "Fictional color and markings")</label>
+                <input id="description" @bind="description" maxlength="120" aria-describedby="@(error is not null ? "form-error" : null)" />
+                <label for="area">@T.Text("Secteur approximatif", "Approximate area")</label>
+                <select id="area" @bind="area" aria-describedby="@(error is not null ? "form-error" : null)"><option value="">@T.Text("Choisir", "Choose")</option><option>Saint-Charles</option><option>Saint-Joseph</option><option>Drummondville</option></select>
+                <label for="date">@T.Text("Date de disparition", "Date last seen")</label>
+                <input id="date" type="date" @bind="date" aria-describedby="@(error is not null ? "form-error" : null)" />
+                <button type="submit">@T.Text("Vérifier l'avis", "Review notice")</button>
+            </form>
+            }
+            else
+            {
+            <form @onsubmit="Submit" @onsubmit:preventDefault>
+                <h2>@T.Text("Vérifiez les détails fictifs", "Review fictional details")</h2>
+                <dl><dt>@T.Text("Chat", "Cat")</dt><dd>@name</dd><dt>@T.Text("Description", "Description")</dt><dd>@description</dd><dt>@T.Text("Secteur", "Area")</dt><dd>@area</dd><dt>@T.Text("Date", "Date")</dt><dd>@date?.ToString("yyyy-MM-dd")</dd></dl>
+                <label class="check"><input type="checkbox" @bind="verified" /> @T.Text("Vérification fictive — ceci n'est pas un CAPTCHA.", "Fictional verification — this is not a CAPTCHA.")</label>
+                <button type="button" class="secondary" @onclick="Edit">@T.Text("Modifier", "Edit")</button>
+                <button type="submit">@T.Text("Créer l'avis fictif", "Create fictional notice")</button>
+            </form>
+            }
+        </WriteAccess>
+    }
+</section>
+@code {
+    private string name = "", description = "", area = "";
+    private DateOnly? date;
+    private string? error, incident;
+    private bool verified, review;
+    private Notice? created;
+
+    private void Review()
+    {
+        error = null; incident = null;
+        if (!Store.HasLease) { error = T.Text("L'accès simulé a expiré. Revenez plus tard.", "Simulated access expired. Return later."); return; }
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(description) || string.IsNullOrEmpty(area) ||
+            date is null || date > DateOnly.FromDateTime(DateTime.Today))
+        {
+            error = T.Text("Remplissez tous les champs et choisissez une date valide non future.", "Complete all fields and choose a valid non-future date.");
+            return;
+        }
+        review = true;
+    }
+
+    private void Edit() { review = false; error = null; }
+    private void Submit()
+    {
+        error = null; incident = null;
+        if (!Store.HasLease) { error = T.Text("L'accès simulé a expiré. Revenez plus tard.", "Simulated access expired. Return later."); return; }
+        if (!verified) { error = T.Text("Cochez la vérification fictive avant de continuer.", "Select the fictional verification before continuing."); return; }
+        if (Store.SimulateFailure) { incident = Diagnostics.Failure(DemoFailureCategory.Create); error = T.Text("L'avis fictif n'a pas été créé. Réessayez après avoir désactivé la panne simulée.", "The fictional notice was not created. Disable the simulated failure and retry."); return; }
+        if (date is null) { review = false; error = T.Text("Vérifiez les détails avant de continuer.", "Review the details before continuing."); return; }
+        created = Store.Create(name.Trim(), description.Trim(), area, date.Value);
+    }
+}

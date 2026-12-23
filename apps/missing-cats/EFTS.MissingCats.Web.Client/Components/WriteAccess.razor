@@ -1,0 +1,70 @@
+@implements IDisposable
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+
+@if (!Store.StorySeen)
+{
+    <section class="panel">
+        <h2>@T.Text("Avant de commencer", "Before you begin")</h2>
+        <ol>
+            <li>@T.Text("Le service proposé concerne Drummondville; indiquez un secteur approximatif.", "The proposed service is for Drummondville; provide an approximate area.")</li>
+            <li>@T.Text("Aucun compte ou renseignement personnel n'est nécessaire.", "No account or personal information is required.")</li>
+            <li>@T.Text("C'est gratuit. Les observations ne sont pas vérifiées; ne versez jamais d'argent.", "It is free. Sightings are unverified; never send money.")</li>
+            <li>@T.Text("Un accès simulé dure 15 minutes, suivi d'une pause de 30 minutes.", "Simulated access lasts 15 minutes, followed by a 30-minute break.")</li>
+        </ol>
+        <button @onclick="() => Store.StorySeen = true">@T.Text("Continuer", "Continue")</button>
+    </section>
+}
+else if (!Store.HasLease)
+{
+    <section class="panel" aria-live="polite">
+        <h2>@T.Text("Accès temporaire simulé", "Simulated temporary access")</h2>
+        @if (Store.InCooldown)
+        {
+            <p>@T.Text("La pause simulée est en cours. Revenez plus tard; vous pouvez toujours consulter les avis.", "The simulated break is active. Return later; browsing remains available.")</p>
+        }
+        else if (Store.SimulateFull)
+        {
+            <p>@T.Text("Les 14 places simulées sont occupées. Réessayez plus tard.", "All 14 simulated places are occupied. Try again later.")</p>
+        }
+        else if (Store.SimulateFailure)
+        {
+            <p role="alert">@T.Text("L'accès simulé est indisponible. Désactivez la panne simulée et réessayez.", "Simulated access is unavailable. Disable the simulated failure and retry.")</p>
+        }
+        else
+        {
+            <p>@T.Text("Cet accès n'est qu'une simulation locale et ne protège aucune donnée réelle.", "This access is a local simulation and does not protect real data.")</p>
+            <label><input type="checkbox" @bind="verified" /> @T.Text("Je confirme la vérification fictive (pas un CAPTCHA réel).", "I confirm the fictional check (not a real CAPTCHA).")</label>
+            <button disabled="@(!verified)" @onclick="Acquire">@T.Text("Commencer la simulation", "Start simulation")</button>
+        }
+        <p><a href="notices">@T.Text("Continuer à consulter les avis", "Continue browsing notices")</a></p>
+    </section>
+}
+else
+{
+    <p class="session" role="status">@T.Text("Accès de démonstration actif jusqu'à", "Demo access active until") @Store.ExpiresAt?.ToLocalTime().ToString("HH:mm")</p>
+    @ChildContent
+}
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    private bool verified;
+    private readonly CancellationTokenSource cancellation = new();
+
+    protected override void OnInitialized() => _ = RefreshAsync();
+
+    private async Task RefreshAsync()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellation.Token))
+                await InvokeAsync(StateHasChanged);
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
+    }
+
+    private void Acquire() => Store.TryAcquireLease();
+    public void Dispose() { cancellation.Cancel(); cancellation.Dispose(); }
+}

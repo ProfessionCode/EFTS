@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="EFTS.MissingCats.Tests/EFTS.MissingCats.Tests.csproj" />
+  <Project Path="EFTS.MissingCats.Web.Client/EFTS.MissingCats.Web.Client.csproj" />
+  <Project Path="EFTS.MissingCats.Web/EFTS.MissingCats.Web.csproj" />
+</Solution>

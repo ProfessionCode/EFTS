@@ -5,6 +5,7 @@ This documentation captures the architecture and engineering standards for the R
 ## Documents
 
 - [Architecture and routes](./architecture.md)
+- [Missing-cats product technical design](../missing-cats/README.md) (proposed Blazor product for Drummondville)
 - [Full-stack .NET/React onboarding (French, including Docker, Kubernetes, and Azure fundamentals)](./onboarding-dotnet-react.md)
 - [Security, accessibility, and testing](./quality-security-accessibility.md)
 - [AI guardrails](./ai-guardrails.md)

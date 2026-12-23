@@ -1,0 +1,37 @@
+@page "/notices/{Reference}"
+@inherits LocalizedComponent
+@inject DemoStore Store
+@inject Language T
+<PageTitle>@T.Text("Détail de l'avis", "Notice details") · EFTS</PageTitle>
+<section class="content">
+    <a href="notices">← @T.Text("Tous les avis", "All notices")</a>
+    @if (Store.FindPublic(Reference) is { } notice)
+    {
+        <div class="page-heading">
+            <div><p class="eyebrow">@notice.Reference · @T.Text("AVIS FICTIF", "FICTIONAL NOTICE")</p><h1>@notice.Name</h1>
+            <p>@notice.Description</p><p>@notice.Area · @notice.Date.ToString("yyyy-MM-dd")</p></div>
+            <span class="badge">@(notice.Status == NoticeStatus.Open ? T.Text("Recherche en cours", "Missing") : T.Text("Avis fermé", "Closed"))</span>
+        </div>
+        <div class="notice warning"><strong>@T.Text("Restez prudent.", "Stay safe.")</strong> @T.Text("Les observations ne sont pas vérifiées. Le service est gratuit; n'envoyez jamais d'argent.", "Sightings are unverified. The service is free; never send money.")</div>
+        <div class="actions">
+            @if (notice.Status == NoticeStatus.Open)
+            {
+                <a class="button" href="@($"notices/{Reference}/sightings/new")">@T.Text("Signaler une observation", "Report a sighting")</a>
+                <a class="button secondary" href="@($"notices/{Reference}/close")">@T.Text("Fermer l'avis", "Close notice")</a>
+            }
+            <a href="@($"notices/{Reference}/report")">@T.Text("Signaler un problème", "Report a concern")</a>
+        </div>
+        <h2>@T.Text("Observations non vérifiées", "Unverified sightings")</h2>
+        @if (notice.Sightings.Count == 0) { <p>@T.Text("Aucune observation fictive pour le moment.", "No fictional sightings yet.")</p> }
+        @foreach (var sighting in notice.Sightings)
+        {
+            <article class="card"><strong>@T.Text("Non vérifiée", "Unverified")</strong><p>@sighting.Area · @sighting.Date.ToString("yyyy-MM-dd") · @sighting.Observation</p></article>
+        }
+    }
+    else
+    {
+        <h1>@T.Text("Avis introuvable", "Notice not found")</h1>
+        <p>@T.Text("Cet avis n'existe pas ou n'est plus visible. Revenez à la liste.", "This notice does not exist or is no longer visible. Return to the list.")</p>
+    }
+</section>
+@code { [Parameter] public string Reference { get; set; } = ""; }

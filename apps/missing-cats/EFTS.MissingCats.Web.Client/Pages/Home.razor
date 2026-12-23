@@ -1,0 +1,25 @@
+@page "/"
+@inherits LocalizedComponent
+@inject Language T
+
+<PageTitle>@T.Text("Accueil", "Home") · EFTS</PageTitle>
+<section class="hero">
+    <div>
+        <p class="eyebrow">DRUMMONDVILLE · @T.Text("SERVICE GRATUIT", "FREE SERVICE")</p>
+        <h1>@T.Text("Ensemble, retrouvons les chats perdus.", "Together, let's find missing cats.")</h1>
+        <p>@T.Text("Un espace simple et bienveillant pour consulter des avis et partager une observation.", "A simple, caring space to browse notices and share a sighting.")</p>
+        <div class="actions">
+            <a class="button" href="notices">@T.Text("Consulter les avis", "Browse notices")</a>
+            <a class="button secondary" href="notices/new">@T.Text("Créer un avis fictif", "Create a fictional notice")</a>
+        </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">🐈</div>
+</section>
+<section class="content">
+    <h2>@T.Text("Comment ça fonctionne", "How it works")</h2>
+    <div class="grid">
+        <article class="card"><strong>01</strong><h3>@T.Text("Consultez", "Browse")</h3><p>@T.Text("Recherchez parmi les avis fictifs de Drummondville.", "Search fictional Drummondville notices.")</p></article>
+        <article class="card"><strong>02</strong><h3>@T.Text("Observez", "Observe")</h3><p>@T.Text("Signalez une observation sans créer de compte.", "Report a sighting without creating an account.")</p></article>
+        <article class="card"><strong>03</strong><h3>@T.Text("Restez prudent", "Stay safe")</h3><p>@T.Text("Les observations ne sont pas vérifiées. Ne versez jamais d'argent.", "Sightings are unverified. Never send money.")</p></article>
+    </div>
+</section>

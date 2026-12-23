@@ -1,0 +1,52 @@
+@inherits LayoutComponentBase
+@inject Language T
+@inject IJSRuntime JS
+
+<a class="skip" href="#main">@T.Text("Aller au contenu", "Skip to content")</a>
+<div class="demo-banner" role="note">@T.Text("DÉMONSTRATION LOCALE — données fictives seulement. Ne saisissez aucune information réelle.", "LOCAL DEMONSTRATION — fictional data only. Do not enter real information.")</div>
+<header class="site-header">
+    <a class="brand" href="/">EFTS <span>•</span> @T.Text("Chats perdus", "Missing Cats")</a>
+    <nav aria-label="@T.Text("Navigation principale", "Main navigation")">
+        <NavLink href="notices">@T.Text("Avis", "Notices")</NavLink>
+        <NavLink href="how-it-works">@T.Text("Comment ça marche", "How it works")</NavLink>
+        <NavLink href="safety">@T.Text("Sécurité", "Safety")</NavLink>
+        <NavLink href="staff">@T.Text("Espace équipe", "Staff demo")</NavLink>
+        <a class="button small" href="notices/new">@T.Text("Créer un avis", "Create a notice")</a>
+    </nav>
+    <button class="language" type="button" @onclick="ChangeLanguage" aria-label="@T.Text("Switch to English", "Passer en français")">
+        @(T.IsFrench ? "English" : "Français")
+    </button>
+</header>
+<main id="main" tabindex="-1">
+    <CascadingValue Value="T.IsFrench">
+        <SafeErrorBoundary @ref="boundary">
+            <ChildContent>@Body</ChildContent>
+            <ErrorContent>
+                <section class="panel alert" role="alert">
+                    <h1>@T.Text("La démonstration a rencontré un problème", "The demonstration encountered a problem")</h1>
+                    <p>@T.Text("Rechargez la page pour réessayer. Les données de démonstration seront réinitialisées.", "Reload the page to retry. Demonstration data will be reset.")</p>
+                    <p>@T.Text("Référence de diagnostic :", "Diagnostic reference:") <code>@boundary?.IncidentId</code></p>
+                    <a class="button" href="/">@T.Text("Revenir à l'accueil", "Return home")</a>
+                </section>
+            </ErrorContent>
+        </SafeErrorBoundary>
+    </CascadingValue>
+</main>
+<footer>
+    <p>EFTS · @T.Text("Service gratuit proposé pour Drummondville", "Proposed free service for Drummondville")</p>
+    <a href="privacy">@T.Text("Confidentialité", "Privacy")</a> · <a href="safety">@T.Text("Prévention de la fraude", "Fraud prevention")</a>
+</footer>
+<div id="blazor-error-ui" data-nosnippet role="alert">
+    @T.Text("La démonstration s'est interrompue. Rechargez pour recommencer.", "The demonstration stopped. Reload to restart.")
+    <a href="" class="reload">@T.Text("Recharger", "Reload")</a>
+</div>
+
+@code {
+    private SafeErrorBoundary? boundary;
+
+    private async Task ChangeLanguage()
+    {
+        T.IsFrench = !T.IsFrench;
+        await JS.InvokeVoidAsync("missingCats.setLanguage", T.IsFrench ? "fr" : "en");
+    }
+}
